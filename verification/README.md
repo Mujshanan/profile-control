@@ -1,20 +1,46 @@
 # Verification
 
-This directory will contain standalone verifiers and reproducible replay commands. The exact `certify_reduced.py` engine, `certify_stages.py` staged generator, `verify_analytic.py`, the three standalone low/intermediate/high-regime verifiers, and `replay_stages_individually.py` are imported. Their SHA-256 values are in `SHA256SUMS.txt`. The canonical Lean skeleton is in `../lean/ProfileControl.lean`. The exact `replay_certificates.py` verifier and four certificate payloads remain absent from this checkout. Their original byte sizes and SHA-256 values are recorded in `../certificates/PAYLOAD-MANIFEST.md`. All four payloads remain in the verified canonical Library ZIP. The imported analytic and standalone verifiers passed from the extracted canonical bundle; this does not constitute a clean-checkout run from this GitHub repository.
+## Present in this checkout
 
-Recorded commands from the canonical bundle are:
+The following canonical sources are imported and hash-checked:
+- exact reduced-system interval engine: `certify_reduced.py`;
+- staged Krawczyk generator: `certify_stages.py`;
+- analytic Regime IV–VI verifier: `verify_analytic.py`;
+- standalone low-load, intermediate-branch, and high-regime verifiers;
+- stage-by-stage replay driver: `replay_stages_individually.py`.
+
+Hashes are listed in `SHA256SUMS.txt`. The Lean skeleton is in `../lean/ProfileControl.lean`.
+
+## Not present in this checkout
+
+The exact `replay_certificates.py` source and the four certificate JSON payloads remain in the verified canonical Library ZIP. Their exact hashes and sizes are recorded in `../certificates/PAYLOAD-MANIFEST.md`. A non-identical replay-verifier copy was removed rather than retained as a purported canonical source.
+
+## Current verification results
+
+From the extracted canonical bundle:
+- I1: 210/210 exact Krawczyk records passed.
+- I2: 210/210 passed.
+- II: 171/171 passed.
+- III: 22/22 passed.
+- Stage-separated total: **613/613 passed**.
+- Combined `python replay_certificates.py`: timed out; status is ABSTAIN / not completed, not FAIL.
+- `verify_analytic.py`: PASS.
+- `verify_profilecontrol_low_regime.py`: PASS.
+- `verify_profilecontrol_intermediate_branch.py`: PASS.
+- `verify_profilecontrol_high_regimes.py`: PASS.
+- `py_compile`: all eight Python scripts in the bundle passed.
+
+The exact stage replay commands, from the extracted bundle directory, are:
 
 ```bash
 python -m pip install -r requirements.txt
-python verify_profilecontrol_low_regime.py
-python verify_profilecontrol_intermediate_branch.py
-python verify_profilecontrol_high_regimes.py
 python replay_stages_individually.py I1
 python replay_stages_individually.py I2
 python replay_stages_individually.py II
 python replay_stages_individually.py III
 ```
 
-The stage replay driver requires the core `replay_certificates.py` and certificate JSON inputs, which are not yet in this checkout. The low-load, intermediate-branch, high-regime, and analytic verifiers passed from the extracted canonical bundle and in GitHub Actions run #1. `py_compile` also passed for all eight Python scripts in the bundle. An attempted fresh stage replay passed I1 (210 records) but timed out during I2; the previous recorded stage-by-stage results remain I1 210/210, I2 210/210, II 171/171, III 22/22. The current stage-separated rerun passed I1 (210), I2 (210), II (171), and III (22), for 613/613 records. The one-process combined replay timed out. The fresh stage results are PASS; combined orchestration remains ABSTAIN / not completed.
+The GitHub Actions workflow independently checks out this repository, installs the pinned Python requirements, compiles the imported Python files, and runs the four standalone/analytic verifiers. [Run #5 passed](https://github.com/Mujshanan/profile-control/actions/runs/53163948275). This workflow does not run Krawczyk replay because the exact replay source and four JSON payloads are not in the checkout. It does not build Lean.
 
-A verifier is reproducible only when its inputs, dependencies, command, and expected outputs are recorded and the command succeeds from a clean checkout. Preserve timeout and failure records; never silently convert them into passes.
+A clean checkout of the currently configured Python checks is verified. End-to-end reproduction of the Krawczyk payload replay from GitHub is not yet established.
+
