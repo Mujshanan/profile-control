@@ -110,3 +110,36 @@ The path-filtered workflow configuration is active. Documentation-only pushes ar
 - Result: **SUCCESS**
 
 The CI boundary is unchanged: imported Python compilation and four standalone/analytic verifiers only. No Krawczyk JSON replay and no Lean build are included.
+
+
+## Fresh exact replay checkpoint (2027-01-01)
+
+Using the recovered canonical bundle and its exact `replay_certificates.py`, all four independent stage invocations passed:
+
+| Stage | Exact records | Result |
+|---|---:|---|
+| I1 | 210 | PASS |
+| I2 | 210 | PASS |
+| II | 171 | PASS |
+| III | 22 | PASS |
+| **Total** | **613** | **613/613 stage-separated PASS** |
+
+The separate runs are fresh exact-arithmetic replays of the archived records, including Krawczyk boxes, sign bounds, differentiated enclosures, transition containment, and alpha tiling. The canonical payload hashes and sizes are listed in `certificates/PAYLOAD-MANIFEST.md`.
+
+The combined one-process `replay_certificates.py` invocation timed out in the available execution window. Record this as **ABSTAIN / not completed**, not as a failed certificate and not as a combined PASS. The stage-separated result remains PASS for each of the four stages.
+
+Fresh standalone executions also passed:
+- `verify_analytic.py` — Regimes IV–VI symbolic identities and Bernstein sign checks.
+- `verify_profilecontrol_low_regime.py` — low-load control, dual residual, quartic endpoint.
+- `verify_profilecontrol_intermediate_branch.py` — replacement deficit bound and matching primal on ([1/8,\Gamma_0]).
+- `verify_profilecontrol_high_regimes.py` — Regimes V–VI symbolic identities and endpoint matches.
+
+All eight Python source scripts in the recovered bundle passed `py_compile`. These executions used the extracted bundle and the current environment; they do not establish exact dependency-version reproducibility or a fresh GitHub checkout replay, because the large certificate payloads and exact replay source are still not present in GitHub `main`.
+
+### Current GitHub migration status
+
+- Seven of the eight canonical Python scripts are imported and hash-checked in GitHub.
+- The exact `replay_certificates.py` source remains in the verified Library bundle, not GitHub. The attempted non-identical copy was removed.
+- Four payload JSONs remain in the verified Library bundle, not GitHub.
+- The CI workflow passes the currently configured Python checks, but does not include certificate replay.
+- Lean remains uncompiled, and `Certificate.identity` remains unproved.
