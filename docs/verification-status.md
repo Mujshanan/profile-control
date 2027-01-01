@@ -87,3 +87,15 @@ Still missing from GitHub `main`:
 - pinned Lean toolchain/Lake project and a successful Lean build.
 
 Completion percentages are tracked by workstream rather than summed: canonical docs/source verification is complete for the imported artifacts; replay-source and certificate-payload migration remain incomplete; Lean build and global primal-dual theorem remain open.
+
+
+## GitHub Actions baseline (2027-01-01)
+
+The first run of the repository workflow completed successfully:
+
+- Workflow: [ProfileControl checks, run #1](https://github.com/Mujshanan/profile-control/actions/runs/53163792522)
+- Commit: `30228e3f27fb1e4703182e7d51d421d3b23d03dc`
+- Result: **SUCCESS**
+- Completed steps: dependency installation, `compileall`, low-load verifier, intermediate-branch verifier, high-regime verifier, and analytic verifier.
+
+Scope restriction: this workflow does not replay Krawczyk certificates, because `replay_certificates.py` and the four certificate JSON payloads are absent from the GitHub checkout. It does not build Lean. The Actions pass therefore verifies only the imported Python source set and the four configured checks.
