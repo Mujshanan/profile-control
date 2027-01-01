@@ -8,7 +8,9 @@ This repository is the canonical home for the ProfileControl project. The initia
 
 See:
 - [Mathematical problem and established identities](docs/problem.md)
+- [Primal–dual reduction](docs/dual-certificate-reduction.md)
 - [Verification ledger and open obligations](docs/verification-status.md)
+- [Recovered bundle provenance](docs/bundle-provenance.md)
 - [Artifact layout and migration rules](docs/artifact-layout.md)
 
 ## Verification policy
