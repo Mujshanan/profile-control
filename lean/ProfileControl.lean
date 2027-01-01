@@ -76,8 +76,8 @@ lemma hinge_mul_integrable {Gamma : ℝ} {u : ℝ → ℝ}
 
 /-- The state hinge integral can be represented on the fixed interval [0,4].
 The integrand vanishes on the part of [0,4] lying strictly to the right of t. -/
-lemma GOf_eq_common_hinge_integral {Gamma : ℝ} {u : ℝ → ℝ}
-    (hf : Feasible Gamma u) {t : ℝ} (ht : t ∈ Set.Icc 0 4) :
+lemma GOf_eq_common_hinge_integral {u : ℝ → ℝ} {t : ℝ}
+    (ht : t ∈ Set.Icc 0 4) :
     GOf u t = ∫ h in Set.Icc 0 4, max (t - h) 0 * u h := by
   have hsubset : Set.Icc 0 t ⊆ Set.Icc 0 4 := by
     intro h hh
