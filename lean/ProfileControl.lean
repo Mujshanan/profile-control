@@ -180,6 +180,13 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
             cert.am * (max (cert.Tm - h) 0 * u h))
         + (∫ h in Set.Icc 0 4,
             cert.mu * (max (4 - h) 0 * u h)) := by
+    let f : ℝ → ℝ := fun h =>
+      (((cert.phi h * u h + cert.beta * u h)
+        + cert.ap * (max (cert.Tp - h) 0 * u h))
+        - cert.am * (max (cert.Tm - h) 0 * u h))
+    let g : ℝ → ℝ := fun h =>
+      cert.mu * (max (4 - h) 0 * u h)
+    change (∫ h in Set.Icc 0 4, (f + g) h) = _
     rw [integral_add (((hF.add hB).add hP).sub hM) hQ,
       integral_sub ((hF.add hB).add hP) hM,
       integral_add (hF.add hB) hP,
