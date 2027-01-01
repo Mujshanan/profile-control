@@ -46,7 +46,6 @@ lemma K_eq_hinge_kernels (h : ℝ) (hh : h ∈ Set.Icc 0 4) :
         max_eq_left (by linarith)
       rw [hA, hB, hC]
       simp [K, h1, h2]
-      ring
 
 /-- The state obtained by integrating the control twice from zero initial data. -/
 def GOf (u : ℝ → ℝ) (t : ℝ) : ℝ :=
