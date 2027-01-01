@@ -12,6 +12,42 @@ namespace ProfileControl
 def K (h : ℝ) : ℝ :=
   if h < 1 then 3 - h else if h < 2 then 2 else 4 - h
 
+/-- The objective kernel is the signed sum of three hinge kernels. -/
+lemma K_eq_hinge_kernels (h : ℝ) (hh : h ∈ Set.Icc 0 4) :
+    K h = max (1 - h) 0 - max (2 - h) 0 + max (4 - h) 0 := by
+  rcases hh with ⟨hh0, hh4⟩
+  by_cases h1 : h < 1
+  · have hA : max (1 - h) 0 = 1 - h :=
+      max_eq_left (by linarith)
+    have hB : max (2 - h) 0 = 2 - h :=
+      max_eq_left (by linarith)
+    have hC : max (4 - h) 0 = 4 - h :=
+      max_eq_left (by linarith)
+    rw [hA, hB, hC]
+    simp [K, h1]
+    ring
+  · have h1le : 1 ≤ h := le_of_not_gt h1
+    by_cases h2 : h < 2
+    · have hA : max (1 - h) 0 = 0 :=
+        max_eq_right (by linarith)
+      have hB : max (2 - h) 0 = 2 - h :=
+        max_eq_left (by linarith)
+      have hC : max (4 - h) 0 = 4 - h :=
+        max_eq_left (by linarith)
+      rw [hA, hB, hC]
+      simp [K, h1, h2]
+      ring
+    · have h2le : 2 ≤ h := le_of_not_gt h2
+      have hA : max (1 - h) 0 = 0 :=
+        max_eq_right (by linarith)
+      have hB : max (2 - h) 0 = 0 :=
+        max_eq_right (by linarith)
+      have hC : max (4 - h) 0 = 4 - h :=
+        max_eq_left (by linarith)
+      rw [hA, hB, hC]
+      simp [K, h1, h2]
+      ring
+
 /-- The state obtained by integrating the control twice from zero initial data. -/
 def GOf (u : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ h in Set.Icc 0 t, (t - h) * u h
