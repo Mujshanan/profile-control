@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 open MeasureTheory Set
 
@@ -28,15 +30,13 @@ structure Feasible (Gamma : ℝ) (u : ℝ → ℝ) : Prop where
 
 /-- The value function, as a supremum over feasible controls. -/
 def C (Gamma : ℝ) : ℝ :=
-  sSup {J u | Feasible Gamma u}
+  sSup {y : ℝ | ∃ u, Feasible Gamma u ∧ J u = y}
 
 /-- A dual certificate.
 
-The field `identity` is the integration-by-parts identity
-`J u = ∫ phi * u + ap * G(Tp) - am * G(Tm) + mu * G(4)`.
-In a complete formalization this field is discharged from the explicit
-formula for `phi`; here it is kept explicit so that no certificate step is
-hidden inside an axiom or a `sorry`. -/
+The field `identity` is currently an explicit certificate hypothesis. It
+must ultimately be derived from a pointwise residual-kernel identity for
+`phi`; see `docs/lean-identity-proof-plan.md`. -/
 structure Certificate (Gamma : ℝ) where
   tau : ℝ
   ap : ℝ
@@ -69,7 +69,7 @@ def dualValue (Gamma : ℝ) (cert : Certificate Gamma) : ℝ :=
 
 /-- Pointwise estimate behind weak duality. The excess term is the dual
 contribution of the pointwise constraint `|u| ≤ 1`. -/
-lemma pointwise_le {p x tau : ℝ} (htau : 0 ≤ tau) (hx : |x| ≤ 1) :
+lemma pointwise_le {p x tau : ℝ} (_htau : 0 ≤ tau) (hx : |x| ≤ 1) :
     p * x ≤ tau * |x| + max (|p| - tau) 0 := by
   have h1 : p * x ≤ |p| * |x| := by
     calc
@@ -159,14 +159,17 @@ theorem C_eq_dual_of_certificate {Gamma : ℝ} (cert : Certificate Gamma)
     unfold dualValue
     linarith
   apply le_antisymm
-  · apply csSup_le
-    · exact ⟨J u0, u0, hf0, rfl⟩
-    · rintro y ⟨u, hf, rfl⟩
+  · refine csSup_le ?_ ?_
+    · exact ⟨J u0, ⟨u0, hf0, rfl⟩⟩
+    · intro y hy
+      rcases hy with ⟨u, hf, hEq⟩
+      subst y
       exact J_le_dual cert hf
   · rw [← hJ]
-    apply le_csSup
-    · refine ⟨dualValue Gamma cert, ?_⟩
-      rintro y ⟨u, hf, rfl⟩
+    refine le_csSup ?_ ?_
+    · intro y hy
+      rcases hy with ⟨u, hf, hEq⟩
+      subst y
       exact J_le_dual cert hf
     · exact ⟨u0, hf0, rfl⟩
 
