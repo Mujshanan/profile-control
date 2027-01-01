@@ -101,6 +101,7 @@ lemma GOf_eq_common_hinge_integral {Gamma : ℝ} {u : ℝ → ℝ}
   rw [hset]
   apply setIntegral_congr_fun measurableSet_Icc
   intro h hh
+  change (t - h) * u h = max (t - h) 0 * u h
   rw [max_eq_left (sub_nonneg.mpr hh.2)]
 
 /-- The value function, as a supremum over feasible controls. -/
