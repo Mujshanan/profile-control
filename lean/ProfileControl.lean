@@ -213,6 +213,11 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
       unfold J
       apply setIntegral_congr_fun measurableSet_Icc
       intro h hh
+      change K h * u h =
+        cert.phi h * u h + cert.beta * u h
+          + cert.ap * (max (cert.Tp - h) 0 * u h)
+          - cert.am * (max (cert.Tm - h) 0 * u h)
+          + cert.mu * (max (4 - h) 0 * u h)
       rw [cert.kernel_identity h hh]
       ring
     _ = (∫ h in Set.Icc 0 4, cert.phi h * u h)
@@ -222,7 +227,7 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
         - (∫ h in Set.Icc 0 4,
             cert.am * (max (cert.Tm - h) 0 * u h))
         + (∫ h in Set.Icc 0 4,
-            cert.mu * (max (4 - h) 0 * u h) := hsplit
+            cert.mu * (max (4 - h) 0 * u h)) := hsplit
     _ = (∫ h in Set.Icc 0 4, cert.phi h * u h)
         + cert.ap * GOf u cert.Tp - cert.am * GOf u cert.Tm
         + cert.mu * GOf u 4 := by
@@ -305,7 +310,7 @@ theorem J_le_dual {Gamma : ℝ} (cert : Certificate Gamma)
   have h4 : cert.mu * GOf u 4 ≤ cert.mu * Gamma :=
     mul_le_mul_of_nonneg_left
       (le_trans (le_abs_self _) h4State) cert.mu_nonneg
-  rw [cert.identity u hf]
+  rw [cert.identity (u := u) hf]
   unfold dualValue
   linarith
 
@@ -323,7 +328,7 @@ theorem C_eq_dual_of_certificate {Gamma : ℝ} (cert : Certificate Gamma)
     (h4 : cert.mu * GOf u0 4 = cert.mu * Gamma) :
     C Gamma = dualValue Gamma cert := by
   have hJ : J u0 = dualValue Gamma cert := by
-    rw [cert.identity u0 hf0, hphi]
+    rw [cert.identity (u := u0) hf0, hphi]
     unfold dualValue
     linarith
   apply le_antisymm
