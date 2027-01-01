@@ -40,13 +40,13 @@ Known obligations:
 2. Formalize the hinge-kernel representation and the integration/linearity argument.
 3. Import or reconstruct the Regime I–III Krawczyk certificate payloads and replay them in the Lean-facing development, where required.
 4. Complete the unified primal–dual certificate assembly across regimes.
-5. Pin lean-toolchain, lakefile, and lake-manifest, then run a clean build.
+5. Commit the resolved lake-manifest and obtain a clean Lean build, axiom-audit pass, and Lean-checker pass. A preliminary Lean 4.37.1 / Mathlib 4.37.1 project pin and separate CI workflow are now in place; the corrected workflow generates the manifest with `lake update` before invoking the Lean action. Run #4 is currently compiling; no pass is yet claimed.
 
 The hinge-kernel reduction is a proof plan, not a compiled Lean theorem. A source audit found that Certificate currently assumes identity without any field constraining phi to the residual-kernel formula; it also omits beta, whose integral vanishes only by the mean-zero feasibility condition. The required schema repair and lemma route are recorded in [lean-identity-proof-plan.md](lean-identity-proof-plan.md).
 
 \(H_t(h)=\max(t-h,0)\), \(G(u,t)=\int_0^4H_t(h)u(h)\,dh\), with the proposed residual kernel
 \(\phi=K-a_+H_{T_+}+a_-H_{T_-}-\mu H_4\).
-The intended proof integrates a pointwise certificate identity. Mathlib lemma names and the common-interval representation still need to be checked in a pinned environment.
+The intended proof integrates a pointwise certificate identity. The relevant interval-integral API names have been checked against current Mathlib documentation. The common-interval lemma route is still only a proof plan; it has not been implemented or compiled.
 
 ## Completion estimate
 
@@ -56,7 +56,7 @@ Suggested independent tracking:
 - Mathematical low-load branch: established for the stated interval.
 - Interval replay: all 613 recorded stage items individually replayed; combined orchestration unresolved.
 - Standalone low/intermediate/high verifiers: PASS from extracted canonical bundle; clean-checkout reproduction pending.
-- Lean proof: incomplete.
+- Lean proof: incomplete; Lean 4.37.1 / Mathlib 4.37.1 pinned, dependency resolution passed in GitHub Actions, compilation and audits pending.
 - Canonical repository migration: exact reduced Krawczyk engine, stage generator, analytic verifier, three standalone verifiers, stage driver, Lean skeleton, dependency pins, canonical documentation, and provenance manifests imported; exact replay verifier and four certificate payloads still pending.
 
 ## Next critical tasks
@@ -85,7 +85,7 @@ Execution checkpoint from the extracted canonical bundle:
 Still missing from GitHub `main`:
 - `replay_certificates.py` (exact byte-identical source transfer pending);
 - `cert_I1.json`, `cert_I2.json`, `cert_II.json`, `cert_III.json` (large original payloads);
-- pinned Lean toolchain/Lake project and a successful Lean build.
+- committed `lake-manifest.json` and successful Lean build, axiom audit, and Lean checker.
 
 Completion percentages are tracked by workstream rather than summed: canonical docs/source verification is complete for the imported artifacts; replay-source and certificate-payload migration remain incomplete; Lean build and global primal-dual theorem remain open.
 
