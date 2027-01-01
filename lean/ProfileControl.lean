@@ -18,7 +18,7 @@ def GOf (u : ℝ → ℝ) (t : ℝ) : ℝ :=
 def J (u : ℝ → ℝ) : ℝ :=
   ∫ h in Set.Icc 0 4, K h * u h
 
-/-- Feasibility at state bound \`Gamma\`. -/
+/-- Feasibility at state bound `Gamma`. -/
 structure Feasible (Gamma : ℝ) (u : ℝ → ℝ) : Prop where
   integrable : IntegrableOn u (Set.Icc 0 4)
   bound : ∀ᵐ h ∂(volume.restrict (Set.Icc 0 4)), |u h| ≤ 1
@@ -32,11 +32,11 @@ def C (Gamma : ℝ) : ℝ :=
 
 /-- A dual certificate.
 
-The field \`identity\` is the integration-by-parts identity
-\`J u = ∫ phi * u + ap * G(Tp) - am * G(Tm) + mu * G(4)\`.
+The field `identity` is the integration-by-parts identity
+`J u = ∫ phi * u + ap * G(Tp) - am * G(Tm) + mu * G(4)`.
 In a complete formalization this field is discharged from the explicit
-formula for \`phi\`; here it is kept explicit so that no certificate step is
-hidden inside an axiom or a \`sorry\`. -/
+formula for `phi`; here it is kept explicit so that no certificate step is
+hidden inside an axiom or a `sorry`. -/
 structure Certificate (Gamma : ℝ) where
   tau : ℝ
   ap : ℝ
@@ -68,7 +68,7 @@ def dualValue (Gamma : ℝ) (cert : Certificate Gamma) : ℝ :=
     + (cert.ap + cert.am + cert.mu) * Gamma
 
 /-- Pointwise estimate behind weak duality. The excess term is the dual
-contribution of the pointwise constraint \`|u| ≤ 1\`. -/
+contribution of the pointwise constraint `|u| ≤ 1`. -/
 lemma pointwise_le {p x tau : ℝ} (htau : 0 ≤ tau) (hx : |x| ≤ 1) :
     p * x ≤ tau * |x| + max (|p| - tau) 0 := by
   have h1 : p * x ≤ |p| * |x| := by
@@ -170,7 +170,7 @@ theorem C_eq_dual_of_certificate {Gamma : ℝ} (cert : Certificate Gamma)
       exact J_le_dual cert hf
     · exact ⟨u0, hf0, rfl⟩
 
-/-- A complete primal-dual certificate for one value of \`Gamma\`. -/
+/-- A complete primal-dual certificate for one value of `Gamma`. -/
 structure RegimeCertificate (Gamma value : ℝ) where
   cert : Certificate Gamma
   u0 : ℝ → ℝ
@@ -192,7 +192,7 @@ theorem C_eq_of_regimeCertificate {Gamma value : ℝ}
     rc.compTp rc.compTm rc.comp4
 
 /-- Assembly theorem. The remaining mathematical work is exactly the
-construction, for every \`Gamma ≥ 0\`, of a \`RegimeCertificate\` whose value is
+construction, for every `Gamma ≥ 0`, of a `RegimeCertificate` whose value is
 the proposed branch value. This includes the Regime I-III Krawczyk tubes,
 the three transition identifications, the differentiated boundary sign
 certificates, and the analytic Regime IV-VI inverse branches. -/
@@ -242,7 +242,7 @@ theorem VI_at_zero : GammaVI 0 = 3 ∧ CVI 0 = 2 := by
 def GammaIV (mu : ℝ) : ℝ :=
   -((mu - 2) * (mu ^ 4 - 2 * mu ^ 2 - 2 * mu + 2)) / (mu ^ 2 - 1) ^ 2
 
-/-- The Regime IV residual gap is \`-(mu^2 + mu - 1)\`, so it closes exactly
+/-- The Regime IV residual gap is `-(mu^2 + mu - 1)`, so it closes exactly
 at the golden-ratio conjugate. -/
 theorem golden_gap :
     ((Real.sqrt 5 - 1) / 2) ^ 2 + (Real.sqrt 5 - 1) / 2 - 1 = 0 := by
@@ -251,7 +251,7 @@ theorem golden_gap :
 
 /-- Proposed piecewise value, with the implicit branch values and transition
 points supplied as parameters. Supplying certificates for this function is
-the hypothesis of \`master_conditional\`. -/
+the hypothesis of `master_conditional`. -/
 def proposedValue (Gamma0 gI gII gIII : ℝ)
     (valueI valueII valueIII valueIV valueV valueVI : ℝ → ℝ)
     (Gamma : ℝ) : ℝ :=
