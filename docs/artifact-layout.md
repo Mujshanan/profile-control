@@ -1,53 +1,53 @@
-# Artifact layout and migration rules
+# Artifact layout and migration status
 
-The repository is being populated incrementally. Directories below are the intended organization; absent source payloads must not be represented by placeholder claims that they have been migrated.
+## Current repository layout
 
-## Intended layout
-
-\`\`\`text
+```text
 .
+├── .github/workflows/profilecontrol-checks.yml
 ├── README.md
+├── archive/
+│   ├── ProfileControl_README.txt
+│   ├── SOURCE-INTEGRITY.md
+│   └── SHA256SUMS.canonical.txt
+├── certificates/
+│   ├── README.md
+│   └── PAYLOAD-MANIFEST.md
 ├── docs/
 │   ├── problem.md
-│   ├── verification-status.md
-│   └── artifact-layout.md
-├── certificates/
-│   └── README.md
-├── verification/
-│   └── README.md
+│   ├── dual-certificate-reduction.md
+│   ├── REDUCTION-canonical.md
+│   ├── REPRODUCIBILITY-canonical.md
+│   ├── bundle-provenance.md
+│   └── verification-status.md
 ├── lean/
-│   └── README.md
-└── archive/
-    └── README.md
-\`\`\`
+│   └── ProfileControl.lean
+└── verification/
+    ├── certify_reduced.py
+    ├── certify_stages.py
+    ├── replay_stages_individually.py
+    ├── verify_analytic.py
+    ├── verify_profilecontrol_low_regime.py
+    ├── verify_profilecontrol_intermediate_branch.py
+    └── verify_profilecontrol_high_regimes.py
+```
+
+## Migration status
+
+Imported and hash-checked: seven canonical Python source files, the Lean skeleton, pinned Python requirements, package README, reduction note, reproducibility note, and Lean status note.
+
+Still held in the verified Library ZIP rather than GitHub:
+- `replay_certificates.py`;
+- `cert_I1.json`, `cert_I2.json`, `cert_II.json`, `cert_III.json`.
+
+The payload inventory and hashes are recorded in `certificates/PAYLOAD-MANIFEST.md`. Source blob IDs and SHA-256 values are in `archive/SOURCE-INTEGRITY.md`.
 
 ## Migration rules
 
-1. Preserve original files byte-for-byte whenever possible.
-2. Record SHA-256, byte size, source location, and date for every imported artifact.
+1. Preserve original files byte-for-byte.
+2. Record SHA-256, byte size, source, and date for each imported artifact.
 3. Keep generated outputs separate from source inputs.
-4. Record the exact command, toolchain, and dependency versions for each replay.
-5. Distinguish an individual stage replay from a combined run.
-6. Mark missing dependencies and unreplayed certificates as MISSING or UNVERIFIED; do not infer success.
-7. Do not claim a clean-checkout reproduction until it has actually been run.
-
-## Known source bundle
-
-A prior consolidated Library bundle was recorded with SHA-256:
-
-\`d68925f6e973d4cb745aa00fde614ee35b03dc1ce463d9eca65732422d2fba01\`
-
-It was described as \`/ProfileControl/profilecontrol-canonical-verification-bundle-2027-01-01.zip\` and included the original source archive, standalone verifiers, replay driver, README, and hash manifest. The original source archive was recorded with SHA-256:
-
-\`c18f74ec98d319e6e2d1445d186aedeacf476951b9a72203de882ed9be59ee6f\`
-
-These hashes are provenance references only. The files have **not** yet been imported into this GitHub checkout, and their current availability must be confirmed before migration.
-
-## Import checklist
-
-- [ ] Locate the exact Library bundle and confirm its hash.
-- [ ] Extract into a staging area without modifying source bytes.
-- [ ] Compare every extracted file against the included manifest.
-- [ ] Classify inputs, source code, generated certificates, logs, and outputs.
-- [ ] Import in small, reviewable commits.
-- [ ] Re-run documented verifiers from a clean checkout.
+4. Pin the exact command, toolchain, and dependency versions for each replay.
+5. Distinguish stage-separated replay from combined replay.
+6. Mark missing dependencies and unreplayed artifacts as MISSING or UNVERIFIED.
+7. Do not claim a clean-checkout reproduction until that exact path has run.
