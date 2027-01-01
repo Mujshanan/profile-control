@@ -147,7 +147,7 @@ def main():
     built=cr.build_systems()
     for name,system in all_systems.items():
         assert [str(v) for v in system.vars]==[str(v) for v in built[name].vars]
-        for e1,e2 in zip(system.exprs,system.exprs):
+        for e1,e2 in zip(system.exprs,built[name].exprs):
             assert_zero(f'metadata {name} expression',e1-e2)
 
     # Exact alpha tiling: adjacency inside each group and union coverage.
