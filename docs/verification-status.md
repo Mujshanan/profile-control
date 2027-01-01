@@ -56,7 +56,7 @@ Suggested independent tracking:
 - Interval replay: all 613 recorded stage items individually replayed; combined orchestration unresolved.
 - Analytic regimes IV–VI: recorded verifier passed; clean-checkout reproduction pending.
 - Lean proof: incomplete.
-- Canonical repository migration: initial documentation scaffold only; source and payload migration pending.
+- Canonical repository migration: documentation scaffold, Lean skeleton, three standalone verifiers, stage replay driver, dependency pins, and provenance manifests imported; core replay/generator sources and large certificate payloads still pending.
 
 ## Next critical tasks
 
