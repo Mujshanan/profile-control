@@ -56,7 +56,7 @@ Suggested independent tracking:
 - Interval replay: all 613 recorded stage items individually replayed; combined orchestration unresolved.
 - Standalone low/intermediate/high verifiers: PASS from extracted canonical bundle; clean-checkout reproduction pending.
 - Lean proof: incomplete.
-- Canonical repository migration: documentation scaffold, Lean skeleton, three standalone verifiers, stage replay driver, dependency pins, and provenance manifests imported; core Krawczyk replay/generator sources and large certificate payloads still pending.
+- Canonical repository migration: exact reduced Krawczyk engine, stage generator, analytic verifier, three standalone verifiers, stage driver, Lean skeleton, dependency pins, canonical documentation, and provenance manifests imported; exact replay verifier and four certificate payloads still pending.
 
 ## Next critical tasks
 
@@ -66,3 +66,24 @@ Suggested independent tracking:
 4. Pin the Lean toolchain and build the current Lean sources.
 5. Replace the Certificate.identity assumption with the hinge-kernel proof.
 6. Prove the missing global regime assembly, then run an independent clean-checkout audit.
+
+
+## Repository migration checkpoint (2027-01-01)
+
+Canonical source integrity:
+- Seven Python source files now in `verification/` match the canonical bundle's recorded SHA-256 values.
+- `lean/ProfileControl.lean` matches the archived Lean skeleton source.
+- `requirements.txt` matches the archived dependency pins.
+- The canonical reduction, reproducibility note, and Lean status note are preserved in the repository.
+
+Execution checkpoint from the extracted canonical bundle:
+- `py_compile`: all eight archived Python scripts passed.
+- Standalone low-load, intermediate-branch, high-regime, and analytic verifiers: all passed.
+- Fresh individual Krawczyk replay attempt: I1 passed (210 records); I2 timed out. Earlier recorded stage-by-stage evidence remains I1 210/210, I2 210/210, II 171/171, III 22/22. No fresh combined or clean-checkout pass is claimed.
+
+Still missing from GitHub `main`:
+- `replay_certificates.py` (exact byte-identical source transfer pending);
+- `cert_I1.json`, `cert_I2.json`, `cert_II.json`, `cert_III.json` (large original payloads);
+- pinned Lean toolchain/Lake project and a successful Lean build.
+
+Completion percentages are tracked by workstream rather than summed: canonical docs/source verification is complete for the imported artifacts; replay-source and certificate-payload migration remain incomplete; Lean build and global primal-dual theorem remain open.
