@@ -118,6 +118,7 @@ structure Certificate (Gamma : ℝ) where
   ap : ℝ
   am : ℝ
   mu : ℝ
+  beta : ℝ
   Tp : ℝ
   Tm : ℝ
   phi : ℝ → ℝ
@@ -132,10 +133,101 @@ structure Certificate (Gamma : ℝ) where
   prod_integrable :
     ∀ u, Feasible Gamma u →
       IntegrableOn (fun h => phi h * u h) (Set.Icc 0 4)
-  identity :
-    ∀ u, Feasible Gamma u →
-      J u = (∫ h in Set.Icc 0 4, phi h * u h)
-        + ap * GOf u Tp - am * GOf u Tm + mu * GOf u 4
+  kernel_identity :
+    ∀ h, h ∈ Set.Icc 0 4 →
+      K h = phi h + beta
+        + ap * max (Tp - h) 0
+        - am * max (Tm - h) 0
+        + mu * max (4 - h) 0
+
+/-- The objective identity follows from the certificate's pointwise
+residual-kernel identity, the mean-zero constraint, and the fixed-interval
+hinge representation of the state. -/
+theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
+    {u : ℝ → ℝ} (hf : Feasible Gamma u) :
+    J u = (∫ h in Set.Icc 0 4, cert.phi h * u h)
+      + cert.ap * GOf u cert.Tp - cert.am * GOf u cert.Tm
+      + cert.mu * GOf u 4 := by
+  have hF : IntegrableOn (fun h => cert.phi h * u h) (Set.Icc 0 4) :=
+    cert.prod_integrable u hf
+  have hB : IntegrableOn (fun h => cert.beta * u h) (Set.Icc 0 4) :=
+    hf.integrable.const_mul cert.beta
+  have hP : IntegrableOn
+      (fun h => cert.ap * (max (cert.Tp - h) 0 * u h))
+      (Set.Icc 0 4) :=
+    (hinge_mul_integrable hf cert.Tp).const_mul cert.ap
+  have hM : IntegrableOn
+      (fun h => cert.am * (max (cert.Tm - h) 0 * u h))
+      (Set.Icc 0 4) :=
+    (hinge_mul_integrable hf cert.Tm).const_mul cert.am
+  have hQ : IntegrableOn
+      (fun h => cert.mu * (max (4 - h) 0 * u h))
+      (Set.Icc 0 4) :=
+    (hinge_mul_integrable hf 4).const_mul cert.mu
+
+  have hsplit :
+      (∫ h in Set.Icc 0 4,
+        (((cert.phi h * u h + cert.beta * u h)
+          + cert.ap * (max (cert.Tp - h) 0 * u h))
+          - cert.am * (max (cert.Tm - h) 0 * u h))
+          + cert.mu * (max (4 - h) 0 * u h))
+        =
+      (∫ h in Set.Icc 0 4, cert.phi h * u h)
+        + (∫ h in Set.Icc 0 4, cert.beta * u h)
+        + (∫ h in Set.Icc 0 4,
+            cert.ap * (max (cert.Tp - h) 0 * u h))
+        - (∫ h in Set.Icc 0 4,
+            cert.am * (max (cert.Tm - h) 0 * u h))
+        + (∫ h in Set.Icc 0 4,
+            cert.mu * (max (4 - h) 0 * u h)) := by
+    rw [integral_add (((hF.add hB).add hP).sub hM) hQ,
+      integral_sub ((hF.add hB).add hP) hM,
+      integral_add (hF.add hB) hP,
+      integral_add hF hB]
+
+  have hBeta : (∫ h in Set.Icc 0 4, cert.beta * u h) = 0 := by
+    rw [integral_const_mul, hf.mean]
+    simp
+  have hTp : (∫ h in Set.Icc 0 4,
+      cert.ap * (max (cert.Tp - h) 0 * u h))
+      = cert.ap * GOf u cert.Tp := by
+    rw [integral_const_mul,
+      ← GOf_eq_common_hinge_integral (u := u) (t := cert.Tp) cert.Tp_mem]
+  have hTm : (∫ h in Set.Icc 0 4,
+      cert.am * (max (cert.Tm - h) 0 * u h))
+      = cert.am * GOf u cert.Tm := by
+    rw [integral_const_mul,
+      ← GOf_eq_common_hinge_integral (u := u) (t := cert.Tm) cert.Tm_mem]
+  have hFour : (∫ h in Set.Icc 0 4,
+      cert.mu * (max (4 - h) 0 * u h))
+      = cert.mu * GOf u 4 := by
+    rw [integral_const_mul,
+      ← GOf_eq_common_hinge_integral (u := u) (t := 4) (by norm_num)]
+
+  calc
+    J u = ∫ h in Set.Icc 0 4,
+        (((cert.phi h * u h + cert.beta * u h)
+          + cert.ap * (max (cert.Tp - h) 0 * u h))
+          - cert.am * (max (cert.Tm - h) 0 * u h))
+          + cert.mu * (max (4 - h) 0 * u h) := by
+      unfold J
+      apply setIntegral_congr_fun measurableSet_Icc
+      intro h hh
+      rw [cert.kernel_identity h hh]
+      ring
+    _ = (∫ h in Set.Icc 0 4, cert.phi h * u h)
+        + (∫ h in Set.Icc 0 4, cert.beta * u h)
+        + (∫ h in Set.Icc 0 4,
+            cert.ap * (max (cert.Tp - h) 0 * u h))
+        - (∫ h in Set.Icc 0 4,
+            cert.am * (max (cert.Tm - h) 0 * u h))
+        + (∫ h in Set.Icc 0 4,
+            cert.mu * (max (4 - h) 0 * u h) := hsplit
+    _ = (∫ h in Set.Icc 0 4, cert.phi h * u h)
+        + cert.ap * GOf u cert.Tp - cert.am * GOf u cert.Tm
+        + cert.mu * GOf u 4 := by
+      rw [hBeta, hTp, hTm, hFour]
+      ring
 
 /-- The dual upper bound produced by a certificate. -/
 def dualValue (Gamma : ℝ) (cert : Certificate Gamma) : ℝ :=
