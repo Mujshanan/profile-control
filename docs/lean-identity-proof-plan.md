@@ -85,3 +85,25 @@ The obligation is closed only when:
 ## 6. Current execution boundary
 
 The repository still has no pinned `lean-toolchain`, `lakefile`, or `lake-manifest`, and no Lean/Lake/Elan executable is available in the current execution container. The existing source is byte-matched to the archived skeleton but is not build-verified. Keep this obligation **OPEN / NOT BUILD-VERIFIED** until the project is pinned and built.
+
+
+## 7. Verified pointwise-kernel milestone (2027-01-01)
+
+The Lean source now contains `K_eq_hinge_kernels`, proving on `[0,4]` that
+`K h = max (1-h) 0 - max (2-h) 0 + max (4-h) 0`.
+This theorem passed a clean-checkout Lean 4.37.1 / Mathlib 4.37.1 run:
+[GitHub Actions run #53169271725](https://github.com/Mujshanan/profile-control/actions/runs/53169271725), commit
+`937121e697363f4f899c437a33436542f814fb05`.
+
+The same run passed `lake build --wfail`, bundled `leanchecker` targeting
+`ProfileControl`, and `axiom-audit` over 104 declarations (allowed dependencies
+only: `propext`, `Classical.choice`, `Quot.sound`).
+
+This closes only the pointwise kernel-decomposition item. The next unproved lemma
+is the common-interval hinge representation of the current state definition:
+`GOf u t = ∫ h in Icc 0 4, max (t-h) 0 * u h`, for `t ∈ Icc 0 4`.
+The current `GOf` is still defined by integration over `Icc 0 t`; do not silently
+change that definition to make the representation tautological. Prove the
+equivalence using the interval bounds and integrability of `u). Once available,
+the certificate identity can be derived by integrating `kernel_identity` and
+using `Feasible.mean` to cancel the `beta` term.
