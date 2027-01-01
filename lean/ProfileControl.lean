@@ -99,7 +99,7 @@ lemma GOf_eq_common_hinge_integral {Gamma : ℝ} {u : ℝ → ℝ}
       measurableSet_Icc.nullMeasurableSet hsubset hzero
   unfold GOf
   rw [hset]
-  apply setIntegral_congr
+  apply setIntegral_congr_fun measurableSet_Icc
   intro h hh
   rw [max_eq_left (sub_nonneg.mpr hh.2)]
 
