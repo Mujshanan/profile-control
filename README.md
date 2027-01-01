@@ -4,7 +4,7 @@ Rigorous optimal-control analysis of a constrained state-space problem. The proj
 
 ## Repository status
 
-This repository is the canonical home for the ProfileControl project. It contains the project documentation, seven byte-matched Python source files, the byte-matched Lean skeleton, Python dependency pins, provenance records, and separate Python and Lean CI workflows. The Lean project is preliminarily pinned to Lean 4.37.1 / Mathlib 4.37.1; the corrected Lean workflow has resolved dependencies and is building, but no Lean build pass is claimed yet. The exact Krawczyk replay verifier and four large certificate payloads remain in the verified Library bundle rather than this checkout.
+This repository is the canonical home for the ProfileControl project. It contains the project documentation, seven byte-matched Python source files, the byte-matched Lean skeleton, Python dependency pins, provenance records, and separate Python and Lean CI workflows. The Lean project is preliminarily pinned to Lean 4.37.1 / Mathlib 4.37.1; the exact generated `lake-manifest.json` is committed and the `ProfileControl` library is configured as the default target. The first build stopped before compiling because that target was missing; the clean-checkout rerun is pending. The exact Krawczyk replay verifier and four large certificate payloads remain in the verified Library bundle rather than this checkout.
 
 See:
 - [Mathematical problem and established identities](docs/problem.md)
