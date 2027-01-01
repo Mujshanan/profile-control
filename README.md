@@ -4,13 +4,15 @@ Rigorous optimal-control analysis of a constrained state-space problem. The proj
 
 ## Repository status
 
-This repository is the canonical home for the ProfileControl project. The initial commit establishes the documentation and evidence layout; it does **not** claim that the complete source archive, certificate payloads, or a buildable Lean project have been migrated.
+This repository is the canonical home for the ProfileControl project. It contains the project documentation, seven byte-matched Python source files, the byte-matched Lean skeleton, Python dependency pins, provenance records, and a CI workflow. The exact Krawczyk replay verifier and four large certificate payloads remain in the verified Library bundle rather than this checkout; Lean has not been compiled.
 
 See:
 - [Mathematical problem and established identities](docs/problem.md)
 - [Primal–dual reduction](docs/dual-certificate-reduction.md)
 - [Verification ledger and open obligations](docs/verification-status.md)
 - [Recovered bundle provenance](docs/bundle-provenance.md)
+- [Source integrity audit](archive/SOURCE-INTEGRITY.md)
+- [Certificate payload inventory](certificates/PAYLOAD-MANIFEST.md)
 - [Artifact layout and migration rules](docs/artifact-layout.md)
 
 ## Verification policy
@@ -27,7 +29,7 @@ A successful stage replay is not a global theorem. A script passing in an existi
 
 ## Current scope
 
-The optimization problem, the universal objective identity, the low-load value branch, and the recorded interval-replay results are summarized in the documentation. The remaining global primal–dual assembly and Lean obligations are explicitly open.
+The optimization problem, universal objective identity, low-load branch, and exact interval/analytic evidence are documented. All four Krawczyk stages have freshly passed separately (613/613 records); a combined one-process replay timed out and is not claimed as a pass. The global primal–dual assembly and Lean obligations remain open.
 
 ## Continuous integration
 
