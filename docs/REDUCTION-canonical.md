@@ -1,7 +1,7 @@
 # Primal-dual reduction for Regimes I-VI
 
 This note records the mathematical reduction that the encoded systems in
-\`certify_reduced.py\` and the formulas in \`verify_analytic.py\` are intended to
+`certify_reduced.py` and the formulas in `verify_analytic.py` are intended to
 certify.  It covers the Gamma range reached by Regimes I-VI, namely
 Gamma >= Gamma0, where Gamma0 is the endpoint-branch value at alpha=0, plus
 Gamma>=3 by reusing the mu=0 certificate.  The small-Gamma regime below
@@ -51,7 +51,7 @@ The control is
 with A=0 in Regime III.  Positive length A+(E-D)=1 and negative length
 N+(4-F)=1, so int|u|=2 and int u=0.
 
-The checks in \`build_systems\`, including the explicit N-A>0 check, give
+The checks in `build_systems`, including the explicit N-A>0 check, give
 
     0<=A<b<Tp<c<D<2<Tm<E<F<4,   Tp<1<c,   D<2,
 
@@ -127,19 +127,19 @@ alpha>0.
 ## 3. What the Krawczyk records prove
 
 For each alpha segment, the stored center, radii, and exact preconditioner
-Y define the parametric Krawczyk operator in \`certify_reduced.krawczyk\`.
+Y define the parametric Krawczyk operator in `certify_reduced.krawczyk`.
 Strict inclusion of the K box in the uniqueness box, with detY!=0, gives a
 unique solution of the encoded system in that box for every alpha in the
 segment.  The stored W center/radii give the differentiated fixed-point
 enclosure, hence differentiability of the branch and the stored derivative
-sign bounds.  \`replay_certificates.py\` recomputes all of these quantities
+sign bounds.  `replay_certificates.py` recomputes all of these quantities
 exactly from the JSON records and stored system metadata.
 
 In particular dGamma/dalpha>0 on Regimes I-III, so Gamma is strictly
 increasing along the alpha branch.  The alpha intervals tile [0,0.1483]
 exactly, with overlaps only in the transition neighborhoods.
 
-Transition identification is checked in \`replay_certificates.py\`:
+Transition identification is checked in `replay_certificates.py`:
 
 * ap=0: the point satisfies F_I+ap; algebraically it also satisfies F_II,
   and its box lies in both the endpoint and Regime II uniqueness boxes.
@@ -155,7 +155,7 @@ Transition identification is checked in \`replay_certificates.py\`:
 ## 4. Analytic Regimes IV-VI
 
 In Regimes IV-VI ap=am=0 and phi=Q(h)=K(h)-beta-mu(4-h), with tau playing
-the role of alpha.  \`verify_analytic.py\` asserts, rather than prints:
+the role of alpha.  `verify_analytic.py` asserts, rather than prints:
 
 * Q switch values +/-tau;
 * positive and negative control lengths equal 1;
