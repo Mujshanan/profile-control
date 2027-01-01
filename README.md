@@ -4,7 +4,7 @@ Rigorous optimal-control analysis of a constrained state-space problem. The proj
 
 ## Repository status
 
-This repository is the canonical home for the ProfileControl project. It contains the project documentation, seven byte-matched Python source files, the byte-matched Lean skeleton, Python dependency pins, provenance records, and a CI workflow. The exact Krawczyk replay verifier and four large certificate payloads remain in the verified Library bundle rather than this checkout; Lean has not been compiled.
+This repository is the canonical home for the ProfileControl project. It contains the project documentation, seven byte-matched Python source files, the byte-matched Lean skeleton, Python dependency pins, provenance records, and separate Python and Lean CI workflows. The Lean project is preliminarily pinned to Lean 4.37.1 / Mathlib 4.37.1; the corrected Lean workflow has resolved dependencies and is building, but no Lean build pass is claimed yet. The exact Krawczyk replay verifier and four large certificate payloads remain in the verified Library bundle rather than this checkout.
 
 See:
 - [Mathematical problem and established identities](docs/problem.md)
@@ -34,7 +34,7 @@ The optimization problem, universal objective identity, low-load branch, and exa
 
 ## Continuous integration
 
-The current GitHub Actions workflow runs Python compilation and the four imported standalone/analytic verifiers. It does not run the Krawczyk stage replay because the exact replay source and four certificate payloads are not yet in this checkout, and it does not build Lean.
+The Python workflow runs compilation and the four imported standalone/analytic verifiers; it does not replay Krawczyk payloads. A separate Lean workflow now runs the pinned Lean build, axiom audit, and Lean checker. Its corrected first run has passed toolchain installation and `lake update`; compilation and audit results remain pending.
 
 ## Reproducibility
 
