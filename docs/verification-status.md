@@ -33,14 +33,14 @@ The three standalone low/intermediate/high-regime verifiers were rerun successfu
 
 ## Lean formalization
 
-**Status: INCOMPLETE / NOT BUILD-VERIFIED.**
+**Status: BUILD PASSED; INDEPENDENT CHECKS PENDING; MATHEMATICAL FORMALIZATION INCOMPLETE.**
 
 Known obligations:
 1. Replace the assumed Certificate.identity with a derived theorem: add the missing beta parameter and an explicit pointwise kernel_identity tying phi to K and the hinge kernels, then integrate it using Feasible.mean. See [the Lean identity proof plan](lean-identity-proof-plan.md).
 2. Formalize the hinge-kernel representation and the integration/linearity argument.
 3. Import or reconstruct the Regime I–III Krawczyk certificate payloads and replay them in the Lean-facing development, where required.
 4. Complete the unified primal–dual certificate assembly across regimes.
-5. Obtain a clean Lean build, axiom-audit pass, and Lean-checker pass using the committed lock file. The exact manifest is committed, the project library is the default target, and the Lean workflow builds from the lock. Compiler run #53167359463 exposed the malformed `sSup {J u | ...}` set-builder; commit `85a9cf1a9fd84d8fec1b956ddad8c6042f5cc1f0` replaced it with an explicit existential set and removed the associated source warnings. The next run reached `C_eq_dual_of_certificate` but failed because the `le_csSup` proof supplied an element where a `BddAbove` witness was required. Commit `4db1606529fc1bbba68a6f466d4df39be82579a5` now supplies an explicit upper-bound witness. Clean-checkout run [#53168090030](https://github.com/Mujshanan/profile-control/actions/runs/53168090030) is testing that correction. The axiom audit and Lean checker have not yet passed; they are gated behind a successful build.
+5. Obtain a clean Lean build, axiom-audit pass, and Lean-checker pass using the committed lock file. The exact manifest is committed, the project library is the default target, and the Lean workflow builds from the lock. After correcting the malformed `sSup` set-builder and the missing `BddAbove` witness, clean-checkout run [#53168270250](https://github.com/Mujshanan/profile-control/actions/runs/53168270250) completed the full `lake build --wfail` successfully. Its independent Lean checker then failed because it defaulted to the package name `Profile-control`, for which no oleans exist; the project library module is `ProfileControl`. The workflow now passes the explicit `leanchecker-args: "ProfileControl"` prefix. Run [#53168777756](https://github.com/Mujshanan/profile-control/actions/runs/53168777756) is checking this correction. The axiom audit has not yet passed.
 
 The hinge-kernel reduction is a proof plan, not a compiled Lean theorem. A source audit found that Certificate currently assumes identity without any field constraining phi to the residual-kernel formula; it also omits beta, whose integral vanishes only by the mean-zero feasibility condition. The required schema repair and lemma route are recorded in [lean-identity-proof-plan.md](lean-identity-proof-plan.md).
 
@@ -56,7 +56,7 @@ Suggested independent tracking:
 - Mathematical low-load branch: established for the stated interval.
 - Interval replay: all 613 recorded stage items individually replayed; combined orchestration unresolved.
 - Standalone low/intermediate/high verifiers: PASS from extracted canonical bundle; clean-checkout reproduction pending.
-- Lean proof: incomplete; Lean 4.37.1 / Mathlib 4.37.1 and all Lake dependency revisions pinned, library default target configured; clean-checkout compilation and audits pending.
+- Lean proof: incomplete; clean-checkout `lake build --wfail` passed on run #53168270250; `leanchecker` target mapping is being corrected; axiom audit not yet run to completion.
 - Canonical repository migration: exact reduced Krawczyk engine, stage generator, analytic verifier, three standalone verifiers, stage driver, Lean skeleton, dependency pins, canonical documentation, and provenance manifests imported; exact replay verifier and four certificate payloads still pending.
 
 ## Next critical tasks
@@ -64,7 +64,7 @@ Suggested independent tracking:
 1. Recover and inventory the canonical source archive and certificate payloads.
 2. Copy artifacts without rewriting them; preserve original SHA-256 hashes and record provenance.
 3. Add exact replay commands and dependency/environment pins.
-4. Pin the Lean toolchain and build the current Lean sources.
+4. Complete the clean-checkout build, independent Lean checker, and axiom audit with explicit `ProfileControl` module targeting.
 5. Replace the Certificate.identity assumption with the hinge-kernel proof.
 6. Prove the missing global regime assembly, then run an independent clean-checkout audit.
 
