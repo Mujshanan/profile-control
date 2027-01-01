@@ -33,16 +33,16 @@ The three standalone low/intermediate/high-regime verifiers were rerun successfu
 
 ## Lean formalization
 
-**Status: BUILD, INDEPENDENT CHECKER, AND AXIOM AUDIT PASSED on commit `cf30fab9`; mathematical formalization remains incomplete. The new hinge-kernel theorem is awaiting a fresh run.**
+**Status: BUILD, INDEPENDENT CHECKER, AND AXIOM AUDIT PASSED on commit `937121e6` (run #53169271725); mathematical formalization remains incomplete.**
 
 Known obligations:
 1. Replace the assumed Certificate.identity with a derived theorem: add the missing beta parameter and an explicit pointwise kernel_identity tying phi to K and the hinge kernels, then integrate it using Feasible.mean. See [the Lean identity proof plan](lean-identity-proof-plan.md).
-2. Formalize the hinge-kernel representation and the integration/linearity argument.
+2. Prove the integral hinge representation `GOf u t = ∫_[0,4] max (t-h) 0 * u h` for `t ∈ [0,4]`; then derive the certificate identity by integrating `kernel_identity` and cancelling `beta` with `Feasible.mean`.
 3. Import or reconstruct the Regime I–III Krawczyk certificate payloads and replay them in the Lean-facing development, where required.
 4. Complete the unified primal–dual certificate assembly across regimes.
 5. Keep the Lean checks green on subsequent changes. On clean-checkout run [#53168777756](https://github.com/Mujshanan/profile-control/actions/runs/53168777756), the following all passed on commit `cf30fab9`: `lake build --wfail`; bundled `leanchecker` with explicit module prefix `ProfileControl`; and `axiom-audit`, which audited 102 declarations under `ProfileControl` and found all dependencies within `[propext, Classical.choice, Quot.sound]`. The follow-up change added `K_eq_hinge_kernels` to the source; [run #53169031152](https://github.com/Mujshanan/profile-control/actions/runs/53169031152) is the clean-checkout validation of that new theorem.
 
-The pointwise objective kernel decomposition is now expressed as the Lean theorem `K_eq_hinge_kernels` in `ProfileControl.lean`; fresh compilation and audit of that latest addition are pending run #53169031152. The integral representation of each hinge by `GOf` remains open. A source audit also found that `Certificate` still assumes `identity` without a field constraining `phi` to the residual-kernel formula, and omits `beta`, whose integral vanishes only by the mean-zero feasibility condition. The schema repair and integration route are recorded in [lean-identity-proof-plan.md](lean-identity-proof-plan.md).
+The pointwise objective kernel decomposition is expressed as `K_eq_hinge_kernels` in `ProfileControl.lean`. It compiled in clean-checkout run #53169271725. The integral representation of each hinge by `GOf` remains open. A source audit also found that `Certificate` still assumes `identity` without a field constraining `phi` to the residual-kernel formula, and omits `beta`, whose integral vanishes only by the mean-zero feasibility condition. The schema repair and integration route are recorded in [lean-identity-proof-plan.md](lean-identity-proof-plan.md).
 
 \(H_t(h)=\max(t-h,0)\), \(G(u,t)=\int_0^4H_t(h)u(h)\,dh\), with the proposed residual kernel
 \(\phi=K-a_+H_{T_+}+a_-H_{T_-}-\mu H_4\).
@@ -144,3 +144,17 @@ All eight Python source scripts in the recovered bundle passed `py_compile`. The
 - Four payload JSONs remain in the verified Library bundle, not GitHub.
 - The CI workflow passes the currently configured Python checks, but does not include certificate replay.
 - Lean remains uncompiled, and `Certificate.identity` remains unproved.
+
+
+## Lean verification update — 2027-01-01, run #53169271725
+
+Commit: `937121e697363f4f899c437a33436542f814fb05`.
+
+The clean-checkout workflow completed successfully:
+- `lake build --wfail`: PASS (18,449 Lake jobs).
+- Bundled `leanchecker` with module prefix `ProfileControl`: PASS.
+- `axiom-audit`: PASS; 104 declarations under `ProfileControl`, all dependencies within `propext`, `Classical.choice`, and `Quot.sound`.
+
+The newly added `K_eq_hinge_kernels` theorem is therefore build-verified. It proves only the pointwise decomposition of the objective kernel on `[0,4]`. It does not prove the integral representation of `GOf), remove `Certificate.identity), or establish the global value function.
+
+Immediate Lean obligation: prove the common-interval hinge representation of `GOf` from its current definition as an integral over `[0,t]`. Then add `beta` and `kernel_identity` to `Certificate`, remove the assumed `identity` field, and derive the identity by integration. Do not report the certificate identity as proved until the revised source passes the same three checks.
