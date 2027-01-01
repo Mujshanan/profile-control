@@ -167,7 +167,8 @@ theorem C_eq_dual_of_certificate {Gamma : ℝ} (cert : Certificate Gamma)
       exact J_le_dual cert hf
   · rw [← hJ]
     refine le_csSup ?_ ?_
-    · intro y hy
+    · refine ⟨dualValue Gamma cert, ?_⟩
+      intro y hy
       rcases hy with ⟨u, hf, hEq⟩
       subst y
       exact J_le_dual cert hf
