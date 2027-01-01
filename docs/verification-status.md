@@ -33,16 +33,16 @@ The three standalone low/intermediate/high-regime verifiers were rerun successfu
 
 ## Lean formalization
 
-**Status: BUILD PASSED; INDEPENDENT CHECKS PENDING; MATHEMATICAL FORMALIZATION INCOMPLETE.**
+**Status: BUILD, INDEPENDENT CHECKER, AND AXIOM AUDIT PASSED on commit `cf30fab9`; mathematical formalization remains incomplete. The new hinge-kernel theorem is awaiting a fresh run.**
 
 Known obligations:
 1. Replace the assumed Certificate.identity with a derived theorem: add the missing beta parameter and an explicit pointwise kernel_identity tying phi to K and the hinge kernels, then integrate it using Feasible.mean. See [the Lean identity proof plan](lean-identity-proof-plan.md).
 2. Formalize the hinge-kernel representation and the integration/linearity argument.
 3. Import or reconstruct the Regime I–III Krawczyk certificate payloads and replay them in the Lean-facing development, where required.
 4. Complete the unified primal–dual certificate assembly across regimes.
-5. Obtain a clean Lean build, axiom-audit pass, and Lean-checker pass using the committed lock file. The exact manifest is committed, the project library is the default target, and the Lean workflow builds from the lock. After correcting the malformed `sSup` set-builder and the missing `BddAbove` witness, clean-checkout run [#53168270250](https://github.com/Mujshanan/profile-control/actions/runs/53168270250) completed the full `lake build --wfail` successfully. Its independent Lean checker then failed because it defaulted to the package name `Profile-control`, for which no oleans exist; the project library module is `ProfileControl`. The workflow now passes the explicit `leanchecker-args: "ProfileControl"` prefix. Run [#53168777756](https://github.com/Mujshanan/profile-control/actions/runs/53168777756) is checking this correction. The axiom audit has not yet passed.
+5. Keep the Lean checks green on subsequent changes. On clean-checkout run [#53168777756](https://github.com/Mujshanan/profile-control/actions/runs/53168777756), the following all passed on commit `cf30fab9`: `lake build --wfail`; bundled `leanchecker` with explicit module prefix `ProfileControl`; and `axiom-audit`, which audited 102 declarations under `ProfileControl` and found all dependencies within `[propext, Classical.choice, Quot.sound]`. The follow-up change added `K_eq_hinge_kernels` to the source; [run #53169031152](https://github.com/Mujshanan/profile-control/actions/runs/53169031152) is the clean-checkout validation of that new theorem.
 
-The hinge-kernel reduction is a proof plan, not a compiled Lean theorem. A source audit found that Certificate currently assumes identity without any field constraining phi to the residual-kernel formula; it also omits beta, whose integral vanishes only by the mean-zero feasibility condition. The required schema repair and lemma route are recorded in [lean-identity-proof-plan.md](lean-identity-proof-plan.md).
+The pointwise objective kernel decomposition is now expressed as the Lean theorem `K_eq_hinge_kernels` in `ProfileControl.lean`; fresh compilation and audit of that latest addition are pending run #53169031152. The integral representation of each hinge by `GOf` remains open. A source audit also found that `Certificate` still assumes `identity` without a field constraining `phi` to the residual-kernel formula, and omits `beta`, whose integral vanishes only by the mean-zero feasibility condition. The schema repair and integration route are recorded in [lean-identity-proof-plan.md](lean-identity-proof-plan.md).
 
 \(H_t(h)=\max(t-h,0)\), \(G(u,t)=\int_0^4H_t(h)u(h)\,dh\), with the proposed residual kernel
 \(\phi=K-a_+H_{T_+}+a_-H_{T_-}-\mu H_4\).
