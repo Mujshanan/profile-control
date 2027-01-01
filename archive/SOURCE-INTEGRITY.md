@@ -18,7 +18,7 @@ The Git blob SHA-1 column is the Git object identifier returned by GitHub. The S
 | `README.md` (bundle copy) | `archive/package-README.md` | 2,647 | `547494d2aae4d6578a5c224ac480fe5640f0751e5f628fe5910a5f7465e7ce56` | `692dd915b2de0cf44c5d679a1c12aa207eae9e3a` |
 | `REDUCTION.md` | `docs/REDUCTION-canonical.md` | 8,040 | `84a4ac2ff44b4249e3430f6c8bc0989a48b67c2423cc8a95bc96e73179a30036` | `971118f2d6ec8c7ad56143fd78ded49b125c2d9a` |
 | `REPRODUCIBILITY.md` | `docs/REPRODUCIBILITY-canonical.md` | 2,701 | `aa6d7ecfcf548905cc5d6bbba5e2869974af095c2b6336adb68b950b44e6f776` | `96ab042b12f7beafc288a2fda1ffd9a70f933798` |
-| `ProfileControl_README.txt` | `archive/ProfileControl_README.txt` | 1,305 | `[see canonical SHA256SUMS.txt]` | `8bec5a4b8022b9eaca7cfbfa9b039a0e29c54762` |
+| `ProfileControl_README.txt` | `archive/ProfileControl_README.txt` | 1,305 | `3f0d89a245cd4798f0ef33a912a9e19a3c0f1998f6e2e507d721e67619e92e15` | `8bec5a4b8022b9eaca7cfbfa9b039a0e29c54762` |
 
 ## Not imported to this repository
 
