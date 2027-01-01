@@ -107,3 +107,22 @@ change that definition to make the representation tautological. Prove the
 equivalence using the interval bounds and integrability of `u). Once available,
 the certificate identity can be derived by integrating `kernel_identity` and
 using `Feasible.mean` to cancel the `beta` term.
+
+
+## 8. Interval-splitting detail — correction and exact obligation
+
+For (t\in[0,4]), the target state representation is
+`GOf u t = ∫ h in Icc 0 4, max (t-h) 0 * u h`.
+
+The proof must not claim that the original integrand `(t-h) * u h` vanishes on `(t,4]`; it generally does not. Only the hinge integrand `max (t-h) 0 * u h` vanishes there.
+
+The measure-theoretic argument is:
+1. Establish integrability on `Icc 0 4` of `h ↦ max (t-h) 0 * u h`. This must be derived from `Feasible.integrable` and boundedness/measurability of the hinge multiplier on the compact interval, or stated as a temporary lemma hypothesis and discharged separately.
+2. Split `Icc 0 4` into the disjoint measurable pieces `Icc 0 t` and `Ioc t 4` (using `0 ≤ t ≤ 4`).
+3. On `Icc 0 t`, simplify `max (t-h) 0 = t-h`.
+4. On `Ioc t 4`, prove `max (t-h) 0 * u h = 0` pointwise.
+5. Apply the integral-over-disjoint-union theorem, then simplify the zero integral and identify the remaining term with the existing `GOf` definition.
+
+Only after this lemma is proved can the three hinge terms in `K_eq_hinge_kernels` be integrated and identified with `GOf u 1 - GOf u 2 + GOf u 4`.
+
+This is a proof plan, not a Lean proof result. No new theorem is claimed by this entry.
