@@ -29,7 +29,7 @@ Recorded individual stage results:
 
 Important qualification: the combined orchestration timed out. Therefore, do not describe the combined run as passed. The individual stage results do not by themselves establish global completeness or clean-checkout reproducibility.
 
-The archived analytic verifier for regimes IV–VI passed in its recorded environment. A separate exact symbolic check verified the Regime IV slope identity. These results must be tied to the exact scripts, inputs, hashes, and environment when the artifacts are migrated.
+The three standalone low/intermediate/high-regime verifiers were rerun successfully from the recovered canonical bundle in the current working environment. They confirm the low-load control and endpoint quartic, the corrected intermediate-branch bound and matching feasible control, and the declared Regime V–VI symbolic/endpoint identities. The archived analytic verifier for regimes IV–VI also passed in its recorded environment. These checks are separate from the Krawczyk stage replay and Lean proof; they have not yet been rerun from a clean GitHub checkout.
 
 ## Lean formalization
 
@@ -54,9 +54,9 @@ No single percentage is assigned to the whole project: mathematical regime cover
 Suggested independent tracking:
 - Mathematical low-load branch: established for the stated interval.
 - Interval replay: all 613 recorded stage items individually replayed; combined orchestration unresolved.
-- Analytic regimes IV–VI: recorded verifier passed; clean-checkout reproduction pending.
+- Standalone low/intermediate/high verifiers: PASS from extracted canonical bundle; clean-checkout reproduction pending.
 - Lean proof: incomplete.
-- Canonical repository migration: documentation scaffold, Lean skeleton, three standalone verifiers, stage replay driver, dependency pins, and provenance manifests imported; core replay/generator sources and large certificate payloads still pending.
+- Canonical repository migration: documentation scaffold, Lean skeleton, three standalone verifiers, stage replay driver, dependency pins, and provenance manifests imported; core Krawczyk replay/generator sources and large certificate payloads still pending.
 
 ## Next critical tasks
 
