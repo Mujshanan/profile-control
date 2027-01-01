@@ -99,3 +99,14 @@ The first run of the repository workflow completed successfully:
 - Completed steps: dependency installation, `compileall`, low-load verifier, intermediate-branch verifier, high-regime verifier, and analytic verifier.
 
 Scope restriction: this workflow does not replay Krawczyk certificates, because `replay_certificates.py` and the four certificate JSON payloads are absent from the GitHub checkout. It does not build Lean. The Actions pass therefore verifies only the imported Python source set and the four configured checks.
+
+
+### Current CI workflow result
+
+The path-filtered workflow configuration is active. Documentation-only pushes are ignored; source, requirements, and workflow changes still trigger verification. The latest workflow-configuration run passed:
+
+- [ProfileControl checks, run #5](https://github.com/Mujshanan/profile-control/actions/runs/53163948275)
+- Commit: `c7a58d31f27eeb7f468d5ddf4b2e6e32632fc7e8`
+- Result: **SUCCESS**
+
+The CI boundary is unchanged: imported Python compilation and four standalone/analytic verifiers only. No Krawczyk JSON replay and no Lean build are included.
