@@ -29,6 +29,10 @@ A successful stage replay is not a global theorem. A script passing in an existi
 
 The optimization problem, the universal objective identity, the low-load value branch, and the recorded interval-replay results are summarized in the documentation. The remaining global primal–dual assembly and Lean obligations are explicitly open.
 
+## Continuous integration
+
+The current GitHub Actions workflow runs Python compilation and the four imported standalone/analytic verifiers. It does not run the Krawczyk stage replay because the exact replay source and four certificate payloads are not yet in this checkout, and it does not build Lean.
+
 ## Reproducibility
 
 Do not report this repository as fully reproducible until:
