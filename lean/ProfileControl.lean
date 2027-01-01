@@ -63,6 +63,46 @@ structure Feasible (Gamma : ℝ) (u : ℝ → ℝ) : Prop where
   mean : (∫ h in Set.Icc 0 4, u h) = 0
   state : ∀ t ∈ Set.Icc 0 4, |GOf u t| ≤ Gamma
 
+
+/-- Multiplication of a feasible control by a hinge kernel preserves
+integrability on the compact control interval. -/
+lemma hinge_mul_integrable {Gamma : ℝ} {u : ℝ → ℝ}
+    (hf : Feasible Gamma u) (t : ℝ) :
+    IntegrableOn (fun h => max (t - h) 0 * u h) (Set.Icc 0 4) := by
+  have hhinge : ContinuousOn (fun h : ℝ => max (t - h) 0) (Set.Icc 0 4) := by
+    exact ((continuous_const.sub continuous_id).max continuous_const).continuousOn
+  exact MeasureTheory.IntegrableOn.continuousOn_mul
+    hhinge hf.integrable isCompact_Icc
+
+/-- The state hinge integral can be represented on the fixed interval [0,4].
+The integrand vanishes on the part of [0,4] lying strictly to the right of t. -/
+lemma GOf_eq_common_hinge_integral {Gamma : ℝ} {u : ℝ → ℝ}
+    (hf : Feasible Gamma u) {t : ℝ} (ht : t ∈ Set.Icc 0 4) :
+    GOf u t = ∫ h in Set.Icc 0 4, max (t - h) 0 * u h := by
+  have hsubset : Set.Icc 0 t ⊆ Set.Icc 0 4 := by
+    intro h hh
+    exact ⟨hh.1, le_trans hh.2 ht.2⟩
+  have hzero : ∀ᵐ h ∂volume,
+      h ∈ Set.Icc 0 4 \ Set.Icc 0 t →
+        max (t - h) 0 * u h = 0 := by
+    filter_upwards [] with h hh
+    rcases hh with ⟨⟨h0, h4⟩, hnot⟩
+    have hlt : t < h := by
+      by_contra hnotlt
+      exact hnot ⟨h0, le_of_not_gt hnotlt⟩
+    rw [max_eq_right (sub_nonpos.mpr hlt.le)]
+    simp
+  have hset :
+      (∫ h in Set.Icc 0 4, max (t - h) 0 * u h)
+        = ∫ h in Set.Icc 0 t, max (t - h) 0 * u h :=
+    MeasureTheory.setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
+      measurableSet_Icc.nullMeasurableSet hsubset hzero
+  unfold GOf
+  rw [hset.symm]
+  apply setIntegral_congr
+  intro h hh
+  rw [max_eq_left (sub_nonneg.mpr hh.2)]
+
 /-- The value function, as a supremum over feasible controls. -/
 def C (Gamma : ℝ) : ℝ :=
   sSup {y : ℝ | ∃ u, Feasible Gamma u ∧ J u = y}
