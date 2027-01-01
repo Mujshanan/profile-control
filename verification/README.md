@@ -15,6 +15,6 @@ python replay_stages_individually.py II
 python replay_stages_individually.py III
 ```
 
-The stage replay driver requires the core `replay_certificates.py` and certificate JSON inputs, which are not yet in this checkout. The low-load, intermediate-branch, high-regime, and analytic verifiers passed from the extracted canonical bundle in the current run. `py_compile` also passed for all eight Python scripts in the bundle. An attempted fresh stage replay passed I1 (210 records) but timed out during I2; the previous recorded stage-by-stage results remain I1 210/210, I2 210/210, II 171/171, III 22/22. The current rerun therefore does not upgrade the combined or clean-checkout status.
+The stage replay driver requires the core `replay_certificates.py` and certificate JSON inputs, which are not yet in this checkout. The low-load, intermediate-branch, high-regime, and analytic verifiers passed from the extracted canonical bundle and in GitHub Actions run #1. `py_compile` also passed for all eight Python scripts in the bundle. An attempted fresh stage replay passed I1 (210 records) but timed out during I2; the previous recorded stage-by-stage results remain I1 210/210, I2 210/210, II 171/171, III 22/22. The current rerun therefore does not upgrade the combined or clean-checkout status.
 
 A verifier is reproducible only when its inputs, dependencies, command, and expected outputs are recorded and the command succeeds from a clean checkout. Preserve timeout and failure records; never silently convert them into passes.
