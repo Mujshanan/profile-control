@@ -98,7 +98,7 @@ lemma GOf_eq_common_hinge_integral {Gamma : ℝ} {u : ℝ → ℝ}
     MeasureTheory.setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
       measurableSet_Icc.nullMeasurableSet hsubset hzero
   unfold GOf
-  rw [hset.symm]
+  rw [hset]
   apply setIntegral_congr
   intro h hh
   rw [max_eq_left (sub_nonneg.mpr hh.2)]
