@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Replay one exact ProfileControl Krawczyk stage per invocation."""
+"""Replay one exact ProfileControl Krawczyk stage per invocation.
+
+Run separately to bound execution time:
+  python replay_stages_individually.py I1
+  python replay_stages_individually.py I2
+  python replay_stages_individually.py II
+  python replay_stages_individually.py III
+"""
 import argparse
 import replay_certificates as rc
 
