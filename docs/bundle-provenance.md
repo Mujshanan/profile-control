@@ -22,6 +22,10 @@ The archive contains:
 
 The ZIP also contains Python bytecode cache files. Those are generated artifacts and should not be committed as source.
 
+The imported source tree has been checked against canonical Git blob IDs and SHA-256 values. A previous near-match replay-verifier copy was removed; the exact replay verifier remains pending rather than being represented by an unverified file.
+
+The archived Lean skeleton has not been compiled. The imported copy is byte-identical to the bundle copy; this establishes source integrity only, not a successful Lean build.
+
 ## Important distinction
 
 The original source archive is separately identified by SHA-256
