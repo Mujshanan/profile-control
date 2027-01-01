@@ -37,7 +37,7 @@ jobs:
           use-mathlib-cache: true
           axiom-audit: true
           axiom-audit-root: ProfileControl
-          lake-check: paranoid
+          leanchecker: true
       - name: Preserve resolved Lake manifest
         if: always() && hashFiles('lake-manifest.json') != ''
         uses: actions/upload-artifact@v4
