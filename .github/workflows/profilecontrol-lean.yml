@@ -41,6 +41,7 @@ jobs:
           axiom-audit: true
           axiom-audit-root: ProfileControl
           leanchecker: true
+          leanchecker-args: "ProfileControl"
       - name: Preserve resolved Lake manifest
         if: always() && hashFiles('lake-manifest.json') != ''
         uses: actions/upload-artifact@v4
