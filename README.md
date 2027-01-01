@@ -9,6 +9,7 @@ This repository is the canonical home for the ProfileControl project. It contain
 See:
 - [Mathematical problem and established identities](docs/problem.md)
 - [Primal–dual reduction](docs/dual-certificate-reduction.md)
+- [Lean objective and certificate identity proof plan](docs/lean-identity-proof-plan.md)
 - [Verification ledger and open obligations](docs/verification-status.md)
 - [Recovered bundle provenance](docs/bundle-provenance.md)
 - [Source integrity audit](archive/SOURCE-INTEGRITY.md)
