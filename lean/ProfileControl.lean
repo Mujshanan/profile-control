@@ -216,7 +216,7 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
         ring_nf
       _ = ∑ i ∈ Finset.range 5, ∫ h in Set.Icc 0 4, terms i h := hsum
       _ = _ := by
-        simp [terms, Finset.sum_range_succ, integral_neg]
+        simp [terms, Finset.sum_range_succ, integral_neg, sub_eq_add_neg]
 
   have hBeta : (∫ h in Set.Icc 0 4, cert.beta * u h) = 0 := by
     rw [integral_const_mul, hf.mean]
