@@ -178,11 +178,11 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
     intro i hi
     have hi' : i < 5 := Finset.mem_range.mp hi
     interval_cases i
-    · simpa [terms] using hF
-    · simpa [terms] using hB
-    · simpa [terms] using hP
-    · simpa [terms] using hM.neg
-    · simpa [terms] using hQ
+    · simpa [terms] using hF.integrable
+    · simpa [terms] using hB.integrable
+    · simpa [terms] using hP.integrable
+    · simpa [terms] using hM.neg.integrable
+    · simpa [terms] using hQ.integrable
 
   have hsum :
       (∫ h, ∑ i ∈ Finset.range 5, terms i h
@@ -212,11 +212,11 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
       _ = ∫ h in Set.Icc 0 4, ∑ i ∈ Finset.range 5, terms i h := by
         apply setIntegral_congr_fun measurableSet_Icc
         intro h hh
-        simp [terms]
-        ring
+        simp [terms, Finset.sum_range_succ]
+        ring_nf
       _ = ∑ i ∈ Finset.range 5, ∫ h in Set.Icc 0 4, terms i h := hsum
       _ = _ := by
-        simp [terms, integral_neg]
+        simp [terms, Finset.sum_range_succ, integral_neg]
 
   have hBeta : (∫ h in Set.Icc 0 4, cert.beta * u h) = 0 := by
     rw [integral_const_mul, hf.mean]
