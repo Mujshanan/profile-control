@@ -187,10 +187,10 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
             - cert.am * (max (cert.Tm - h) 0 * u h)))
         + (fun h : ℝ =>
           cert.mu * (max (4 - h) 0 * u h))) h) = _
-    rw [integral_add (((hF.add hB).add hP).sub hM) hQ,
-      integral_sub ((hF.add hB).add hP) hM,
-      integral_add (hF.add hB) hP,
-      integral_add hF hB]
+    rw [integral_add' (((hF.add hB).add hP).sub hM) hQ,
+      integral_sub' ((hF.add hB).add hP) hM,
+      integral_add' (hF.add hB) hP,
+      integral_add' hF hB]
 
   have hBeta : (∫ h in Set.Icc 0 4, cert.beta * u h) = 0 := by
     rw [integral_const_mul, hf.mean]
