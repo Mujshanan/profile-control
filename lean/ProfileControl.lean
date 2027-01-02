@@ -63,6 +63,47 @@ structure Feasible (Gamma : ℝ) (u : ℝ → ℝ) : Prop where
   mean : (∫ h in Set.Icc 0 4, u h) = 0
   state : ∀ t ∈ Set.Icc 0 4, |GOf u t| ≤ Gamma
 
+
+/-- Multiplication of a feasible control by a hinge kernel preserves
+integrability on the compact control interval. -/
+lemma hinge_mul_integrable {Gamma : ℝ} {u : ℝ → ℝ}
+    (hf : Feasible Gamma u) (t : ℝ) :
+    IntegrableOn (fun h => max (t - h) 0 * u h) (Set.Icc 0 4) := by
+  have hhinge : ContinuousOn (fun h : ℝ => max (t - h) 0) (Set.Icc 0 4) := by
+    exact ((continuous_const.sub continuous_id).max continuous_const).continuousOn
+  exact MeasureTheory.IntegrableOn.continuousOn_mul
+    hhinge hf.integrable isCompact_Icc
+
+/-- The state hinge integral can be represented on the fixed interval [0,4].
+The integrand vanishes on the part of [0,4] lying strictly to the right of t. -/
+lemma GOf_eq_common_hinge_integral {u : ℝ → ℝ} {t : ℝ}
+    (ht : t ∈ Set.Icc 0 4) :
+    GOf u t = ∫ h in Set.Icc 0 4, max (t - h) 0 * u h := by
+  have hsubset : Set.Icc 0 t ⊆ Set.Icc 0 4 := by
+    intro h hh
+    exact ⟨hh.1, le_trans hh.2 ht.2⟩
+  have hzero : ∀ᵐ h ∂volume,
+      h ∈ Set.Icc 0 4 \ Set.Icc 0 t →
+        max (t - h) 0 * u h = 0 := by
+    filter_upwards [] with h hh
+    rcases hh with ⟨⟨h0, h4⟩, hnot⟩
+    have hlt : t < h := by
+      by_contra hnotlt
+      exact hnot ⟨h0, le_of_not_gt hnotlt⟩
+    rw [max_eq_right (sub_nonpos.mpr hlt.le)]
+    simp
+  have hset :
+      (∫ h in Set.Icc 0 4, max (t - h) 0 * u h)
+        = ∫ h in Set.Icc 0 t, max (t - h) 0 * u h :=
+    MeasureTheory.setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
+      measurableSet_Icc.nullMeasurableSet hsubset hzero
+  unfold GOf
+  rw [hset]
+  apply setIntegral_congr_fun measurableSet_Icc
+  intro h hh
+  change (t - h) * u h = max (t - h) 0 * u h
+  rw [max_eq_left (sub_nonneg.mpr hh.2)]
+
 /-- The value function, as a supremum over feasible controls. -/
 def C (Gamma : ℝ) : ℝ :=
   sSup {y : ℝ | ∃ u, Feasible Gamma u ∧ J u = y}
@@ -77,6 +118,7 @@ structure Certificate (Gamma : ℝ) where
   ap : ℝ
   am : ℝ
   mu : ℝ
+  beta : ℝ
   Tp : ℝ
   Tm : ℝ
   phi : ℝ → ℝ
@@ -91,10 +133,139 @@ structure Certificate (Gamma : ℝ) where
   prod_integrable :
     ∀ u, Feasible Gamma u →
       IntegrableOn (fun h => phi h * u h) (Set.Icc 0 4)
-  identity :
-    ∀ u, Feasible Gamma u →
-      J u = (∫ h in Set.Icc 0 4, phi h * u h)
-        + ap * GOf u Tp - am * GOf u Tm + mu * GOf u 4
+  kernel_identity :
+    ∀ h, h ∈ Set.Icc 0 4 →
+      K h = phi h + beta
+        + ap * max (Tp - h) 0
+        - am * max (Tm - h) 0
+        + mu * max (4 - h) 0
+
+/-- The objective identity follows from the certificate's pointwise
+residual-kernel identity, the mean-zero constraint, and the fixed-interval
+hinge representation of the state. -/
+theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
+    {u : ℝ → ℝ} (hf : Feasible Gamma u) :
+    J u = (∫ h in Set.Icc 0 4, cert.phi h * u h)
+      + cert.ap * GOf u cert.Tp - cert.am * GOf u cert.Tm
+      + cert.mu * GOf u 4 := by
+  have hF : IntegrableOn (fun h => cert.phi h * u h) (Set.Icc 0 4) :=
+    cert.prod_integrable u hf
+  have hB : IntegrableOn (fun h => cert.beta * u h) (Set.Icc 0 4) :=
+    hf.integrable.const_mul cert.beta
+  have hP : IntegrableOn
+      (fun h => cert.ap * (max (cert.Tp - h) 0 * u h))
+      (Set.Icc 0 4) :=
+    (hinge_mul_integrable hf cert.Tp).const_mul cert.ap
+  have hM : IntegrableOn
+      (fun h => cert.am * (max (cert.Tm - h) 0 * u h))
+      (Set.Icc 0 4) :=
+    (hinge_mul_integrable hf cert.Tm).const_mul cert.am
+  have hQ : IntegrableOn
+      (fun h => cert.mu * (max (4 - h) 0 * u h))
+      (Set.Icc 0 4) :=
+    (hinge_mul_integrable hf 4).const_mul cert.mu
+
+  let terms : ℕ → ℝ → ℝ
+    | 0 => fun h => cert.phi h * u h
+    | 1 => fun h => cert.beta * u h
+    | 2 => fun h => cert.ap * (max (cert.Tp - h) 0 * u h)
+    | 3 => fun h => -(cert.am * (max (cert.Tm - h) 0 * u h))
+    | 4 => fun h => cert.mu * (max (4 - h) 0 * u h)
+    | _ => fun _ => 0
+
+  have hterms : ∀ i ∈ Finset.range 5,
+      Integrable (terms i) (volume.restrict (Set.Icc 0 4)) := by
+    intro i hi
+    have hi' : i < 5 := Finset.mem_range.mp hi
+    interval_cases i
+    · simpa [terms] using hF.integrable
+    · simpa [terms] using hB.integrable
+    · simpa [terms] using hP.integrable
+    · simpa [terms] using hM.neg.integrable
+    · simpa [terms] using hQ.integrable
+
+  have hsum :
+      (∫ h, ∑ i ∈ Finset.range 5, terms i h
+        ∂(volume.restrict (Set.Icc 0 4)))
+        =
+      ∑ i ∈ Finset.range 5,
+        ∫ h, terms i h ∂(volume.restrict (Set.Icc 0 4)) :=
+    integral_finsetSum (μ := volume.restrict (Set.Icc 0 4))
+      (Finset.range 5) hterms
+
+  have hsplit :
+      (∫ h in Set.Icc 0 4,
+        (((cert.phi h * u h + cert.beta * u h)
+          + cert.ap * (max (cert.Tp - h) 0 * u h))
+          - cert.am * (max (cert.Tm - h) 0 * u h))
+          + cert.mu * (max (4 - h) 0 * u h))
+        =
+      (∫ h in Set.Icc 0 4, cert.phi h * u h)
+        + (∫ h in Set.Icc 0 4, cert.beta * u h)
+        + (∫ h in Set.Icc 0 4,
+            cert.ap * (max (cert.Tp - h) 0 * u h))
+        - (∫ h in Set.Icc 0 4,
+            cert.am * (max (cert.Tm - h) 0 * u h))
+        + (∫ h in Set.Icc 0 4,
+            cert.mu * (max (4 - h) 0 * u h)) := by
+    calc
+      _ = ∫ h in Set.Icc 0 4, ∑ i ∈ Finset.range 5, terms i h := by
+        apply setIntegral_congr_fun measurableSet_Icc
+        intro h hh
+        simp [terms, Finset.sum_range_succ]
+        ring_nf
+      _ = ∑ i ∈ Finset.range 5, ∫ h in Set.Icc 0 4, terms i h := hsum
+      _ = _ := by
+        simp [terms, Finset.sum_range_succ, integral_neg, sub_eq_add_neg]
+
+  have hBeta : (∫ h in Set.Icc 0 4, cert.beta * u h) = 0 := by
+    rw [integral_const_mul, hf.mean]
+    simp
+  have hTp : (∫ h in Set.Icc 0 4,
+      cert.ap * (max (cert.Tp - h) 0 * u h))
+      = cert.ap * GOf u cert.Tp := by
+    rw [integral_const_mul,
+      ← GOf_eq_common_hinge_integral (u := u) (t := cert.Tp) cert.Tp_mem]
+  have hTm : (∫ h in Set.Icc 0 4,
+      cert.am * (max (cert.Tm - h) 0 * u h))
+      = cert.am * GOf u cert.Tm := by
+    rw [integral_const_mul,
+      ← GOf_eq_common_hinge_integral (u := u) (t := cert.Tm) cert.Tm_mem]
+  have hFour : (∫ h in Set.Icc 0 4,
+      cert.mu * (max (4 - h) 0 * u h))
+      = cert.mu * GOf u 4 := by
+    rw [integral_const_mul,
+      ← GOf_eq_common_hinge_integral (u := u) (t := 4) (by norm_num)]
+
+  calc
+    J u = ∫ h in Set.Icc 0 4,
+        (((cert.phi h * u h + cert.beta * u h)
+          + cert.ap * (max (cert.Tp - h) 0 * u h))
+          - cert.am * (max (cert.Tm - h) 0 * u h))
+          + cert.mu * (max (4 - h) 0 * u h) := by
+      unfold J
+      apply setIntegral_congr_fun measurableSet_Icc
+      intro h hh
+      change K h * u h =
+        cert.phi h * u h + cert.beta * u h
+          + cert.ap * (max (cert.Tp - h) 0 * u h)
+          - cert.am * (max (cert.Tm - h) 0 * u h)
+          + cert.mu * (max (4 - h) 0 * u h)
+      rw [cert.kernel_identity h hh]
+      ring
+    _ = (∫ h in Set.Icc 0 4, cert.phi h * u h)
+        + (∫ h in Set.Icc 0 4, cert.beta * u h)
+        + (∫ h in Set.Icc 0 4,
+            cert.ap * (max (cert.Tp - h) 0 * u h))
+        - (∫ h in Set.Icc 0 4,
+            cert.am * (max (cert.Tm - h) 0 * u h))
+        + (∫ h in Set.Icc 0 4,
+            cert.mu * (max (4 - h) 0 * u h)) := hsplit
+    _ = (∫ h in Set.Icc 0 4, cert.phi h * u h)
+        + cert.ap * GOf u cert.Tp - cert.am * GOf u cert.Tm
+        + cert.mu * GOf u 4 := by
+      rw [hBeta, hTp, hTm, hFour]
+      ring
 
 /-- The dual upper bound produced by a certificate. -/
 def dualValue (Gamma : ℝ) (cert : Certificate Gamma) : ℝ :=
@@ -172,7 +343,7 @@ theorem J_le_dual {Gamma : ℝ} (cert : Certificate Gamma)
   have h4 : cert.mu * GOf u 4 ≤ cert.mu * Gamma :=
     mul_le_mul_of_nonneg_left
       (le_trans (le_abs_self _) h4State) cert.mu_nonneg
-  rw [cert.identity u hf]
+  rw [cert.identity (u := u) hf]
   unfold dualValue
   linarith
 
@@ -190,7 +361,7 @@ theorem C_eq_dual_of_certificate {Gamma : ℝ} (cert : Certificate Gamma)
     (h4 : cert.mu * GOf u0 4 = cert.mu * Gamma) :
     C Gamma = dualValue Gamma cert := by
   have hJ : J u0 = dualValue Gamma cert := by
-    rw [cert.identity u0 hf0, hphi]
+    rw [cert.identity (u := u0) hf0, hphi]
     unfold dualValue
     linarith
   apply le_antisymm
