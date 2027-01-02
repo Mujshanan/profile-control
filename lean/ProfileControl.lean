@@ -165,6 +165,34 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
       (Set.Icc 0 4) :=
     (hinge_mul_integrable hf 4).const_mul cert.mu
 
+  let terms : ℕ → ℝ → ℝ
+    | 0 => fun h => cert.phi h * u h
+    | 1 => fun h => cert.beta * u h
+    | 2 => fun h => cert.ap * (max (cert.Tp - h) 0 * u h)
+    | 3 => fun h => -(cert.am * (max (cert.Tm - h) 0 * u h))
+    | 4 => fun h => cert.mu * (max (4 - h) 0 * u h)
+    | _ => fun _ => 0
+
+  have hterms : ∀ i ∈ Finset.range 5,
+      Integrable (terms i) (volume.restrict (Set.Icc 0 4)) := by
+    intro i hi
+    have hi' : i < 5 := Finset.mem_range.mp hi
+    interval_cases i
+    · simpa [terms] using hF
+    · simpa [terms] using hB
+    · simpa [terms] using hP
+    · simpa [terms] using hM.neg
+    · simpa [terms] using hQ
+
+  have hsum :
+      (∫ h, ∑ i ∈ Finset.range 5, terms i h
+        ∂(volume.restrict (Set.Icc 0 4)))
+        =
+      ∑ i ∈ Finset.range 5,
+        ∫ h, terms i h ∂(volume.restrict (Set.Icc 0 4)) :=
+    integral_finsetSum (μ := volume.restrict (Set.Icc 0 4))
+      (Finset.range 5) hterms
+
   have hsplit :
       (∫ h in Set.Icc 0 4,
         (((cert.phi h * u h + cert.beta * u h)
@@ -180,17 +208,15 @@ theorem Certificate.identity {Gamma : ℝ} (cert : Certificate Gamma)
             cert.am * (max (cert.Tm - h) 0 * u h))
         + (∫ h in Set.Icc 0 4,
             cert.mu * (max (4 - h) 0 * u h)) := by
-    change (∫ h in Set.Icc 0 4,
-      ((fun h : ℝ =>
-          (((cert.phi h * u h + cert.beta * u h)
-            + cert.ap * (max (cert.Tp - h) 0 * u h))
-            - cert.am * (max (cert.Tm - h) 0 * u h)))
-        + (fun h : ℝ =>
-          cert.mu * (max (4 - h) 0 * u h))) h) = _
-    rw [integral_add' (((hF.add hB).add hP).sub hM) hQ,
-      integral_sub' ((hF.add hB).add hP) hM,
-      integral_add' (hF.add hB) hP,
-      integral_add' hF hB]
+    calc
+      _ = ∫ h in Set.Icc 0 4, ∑ i ∈ Finset.range 5, terms i h := by
+        apply setIntegral_congr_fun measurableSet_Icc
+        intro h hh
+        simp [terms]
+        ring
+      _ = ∑ i ∈ Finset.range 5, ∫ h in Set.Icc 0 4, terms i h := hsum
+      _ = _ := by
+        simp [terms, integral_neg]
 
   have hBeta : (∫ h in Set.Icc 0 4, cert.beta * u h) = 0 := by
     rw [integral_const_mul, hf.mean]
